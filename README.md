@@ -1,10 +1,17 @@
 # Лабораторная работа 3. Docker Compose
 
-Nginx доступен на порту 8080 компьютера и по очереди передаёт их двум экземплярам Flask из ЛР2. Оба приложения слушают порт 8080 внутри сети Compose. Каждая реплика получает PORT, DATA_FILE и SERVICE_NAME через свой env_file. Файлы backend-1.env и backend-2.env уже заполнены, а .env.example содержит пустой шаблон.
+Nginx доступен на порту 8080 компьютера и по очереди передаёт их двум экземплярам Flask из ЛР2. Оба приложения слушают порт 8080 внутри сети Compose. Каждая реплика получает PORT, DATA_FILE и SERVICE_NAME через свой env_file. Локальные файлы backend-1.env и backend-2.env создаются из готовых шаблонов для каждой реплики. Файл .env.example перечисляет переменные с пустыми значениями.
 
 ## Запуск
 
 Запустите Docker Desktop и откройте PowerShell в папке lab_03. Запросы к Nginx идут через http://localhost:8080.
+
+После клонирования создайте локальные файлы настроек. Если они уже есть, этот шаг можно пропустить.
+
+```powershell
+Copy-Item backend-1.env.example backend-1.env
+Copy-Item backend-2.env.example backend-2.env
+```
 
 ```powershell
 docker compose up --build -d --wait
@@ -15,24 +22,23 @@ Compose запускает Nginx после успешной проверки /h
 
 ## Проверка
 
-```powershell
-1..4 | ForEach-Object { curl.exe -fsS http://localhost:8080/hit }
-curl.exe -fsS http://localhost:8080/count
-Get-Content ./data/counter.txt
-docker compose port loadbalancer 80
-```
-
-В ответах /hit поле service_name чередуется между backend-1 и backend-2, а counter растёт на единицу. Значение из /count совпадает с содержимым файла на хосте. Последняя команда показывает, что порт 80 контейнера Nginx опубликован на порту 8080 компьютера. Порты Flask доступны внутри сети Compose.
+1. Откройте в браузере [localhost:8080/hit](http://localhost:8080/hit) и обновите страницу несколько раз. В JSON поле service_name будет чередоваться между backend-1 и backend-2, а counter будет расти на единицу при каждом запросе.
+2. Откройте [localhost:8080/count](http://localhost:8080/count) и сравните counter с числом в файле data/counter.txt. Файл можно открыть в Блокноте. Если между проверками никто не вызывал /hit, числа совпадут.
+3. Выполните docker compose ps. Стрелка 8080->80/tcp в строке loadbalancer показывает, что порт 8080 компьютера ведёт в Nginx. У реплик в колонке PORTS указан только внутренний порт 8080/tcp.
 
 ## Остановка одной реплики
 
 ```powershell
 docker compose stop backend-1
-1..3 | ForEach-Object { curl.exe -fsS http://localhost:8080/hit }
-docker compose up -d --wait backend-1
 ```
 
-Пока первая реплика остановлена, запросы обслуживает backend-2. Первая попытка подключения к остановленной реплике может задержать ответ. После запуска backend-1 балансировщик снова начнёт передавать ей запросы.
+Обновите страницу [localhost:8080/hit](http://localhost:8080/hit) несколько раз. Теперь в ответах будет только backend-2, а счётчик продолжит расти. Первый ответ может прийти с небольшой задержкой.
+
+```powershell
+docker compose start backend-1
+```
+
+Когда docker compose ps покажет healthy у backend-1, обновите страницу /hit ещё несколько раз. В ответах снова появятся обе реплики.
 
 ## Ограничения архитектуры
 
