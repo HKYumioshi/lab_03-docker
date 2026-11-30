@@ -1,0 +1,23 @@
+# Кэш Python
+__pycache__/
+*.pyc
+ 
+# Виртуальное окружение
+venv/
+.venv/
+ 
+# Файл с настройками: передаём при запуске через --env-file
+.env
+ 
+# Данные счётчика: не тащим их в образ
+data/
+ 
+# Служебное
+.git/
+.gitignore
+.dockerignore
+Dockerfile
+*.log
+.idea/
+.vscode/
+ 
