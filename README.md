@@ -4,15 +4,6 @@ Nginx доступен на порту 8080 компьютера и по оче�
 
 ## Запуск
 
-Запустите Docker Desktop и откройте PowerShell в папке lab_03. Запросы к Nginx идут через http://localhost:8080.
-
-После клонирования создайте локальные файлы настроек. Если они уже есть, этот шаг можно пропустить.
-
-```powershell
-Copy-Item backend-1.env.example backend-1.env
-Copy-Item backend-2.env.example backend-2.env
-```
-
 ```powershell
 docker compose up --build -d --wait
 docker compose ps
